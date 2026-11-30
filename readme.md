@@ -43,6 +43,8 @@ Returns a `string` identifying the current runtime: `'node'` | `'bun'` | `'deno'
 
 Detection order (first match wins): bun, deno, edge-light, cloudflare-workers, service-worker, node, browser, unknown.
 
+Bun and Deno take precedence over Node.js because they can expose Node-compatible `process.versions.node` values. The individual boolean exports describe detection at module initialization.
+
 ### isBun
 
 Type: `boolean`

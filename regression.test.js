@@ -18,15 +18,19 @@ test("loads the unmodified module in runtimes without Node built-ins", async (t)
       {Deno: {}},
       {},
       {process: {versions: {node: '22.0.0'}}},
+      {Bun: {}, process: {versions: {node: '22.0.0'}}},
+      {Deno: {}, process: {versions: {node: '22.0.0'}}},
     ];
     const results = [];
+    const nodeFlags = [];
     for (const globals of environments) {
       const module = new SourceTextModule(source, {context: createContext(globals)});
       await module.link((specifier) => {throw new Error('Unavailable built-in: ' + specifier);});
       await module.evaluate();
       results.push(module.namespace.default());
+      nodeFlags.push(module.namespace.isNode);
     }
-    console.log(JSON.stringify(results));
+    console.log(JSON.stringify({results, nodeFlags}));
   `;
   const { stdout } = await execute(process.execPath, [
     "--experimental-vm-modules",
@@ -34,7 +38,8 @@ test("loads the unmodified module in runtimes without Node built-ins", async (t)
     "--eval",
     script,
   ]);
-  t.deepEqual(JSON.parse(stdout), [
+  const { results, nodeFlags } = JSON.parse(stdout);
+  t.deepEqual(results, [
     "browser",
     "edge-light",
     "cloudflare-workers",
@@ -42,5 +47,18 @@ test("loads the unmodified module in runtimes without Node built-ins", async (t)
     "deno",
     "unknown",
     "node",
+    "bun",
+    "deno",
+  ]);
+  t.deepEqual(nodeFlags, [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
   ]);
 });
