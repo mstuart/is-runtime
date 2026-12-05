@@ -84,6 +84,47 @@ test("detectRuntime() is the default export", (t) => {
   t.is(detectRuntime.length, 0);
 });
 
+test.serial(
+  "Node with DOM globals remains Node rather than a browser",
+  async (t) => {
+    const windowDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "window"
+    );
+    const documentDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "document"
+    );
+
+    try {
+      Object.defineProperty(globalThis, "window", {
+        configurable: true,
+        value: {},
+      });
+      Object.defineProperty(globalThis, "document", {
+        configurable: true,
+        value: {},
+      });
+      const isolated = await import("./index.js?test=node-with-dom");
+
+      t.true(isolated.isNode);
+      t.false(isolated.isBrowser);
+      t.is(isolated.default(), "node");
+    } finally {
+      for (const [key, descriptor] of [
+        ["window", windowDescriptor],
+        ["document", documentDescriptor],
+      ]) {
+        if (descriptor) {
+          Object.defineProperty(globalThis, key, descriptor);
+        } else {
+          Reflect.deleteProperty(globalThis, key);
+        }
+      }
+    }
+  }
+);
+
 test("does not identify a realm as a service worker from the constructor alone", async (t) => {
   const original = globalThis.ServiceWorkerGlobalScope;
   globalThis.ServiceWorkerGlobalScope = class ServiceWorkerGlobalScope {};
