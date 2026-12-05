@@ -1,4 +1,5 @@
 import { expectError, expectType } from "tsd";
+import type { Runtime } from "./index.js";
 import detectRuntime, {
   isBrowser,
   isBun,
@@ -7,7 +8,6 @@ import detectRuntime, {
   isEdgeLight,
   isNode,
   isServiceWorker,
-  type Runtime,
 } from "./index.js";
 
 expectType<Runtime>(detectRuntime());
