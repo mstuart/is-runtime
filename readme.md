@@ -85,7 +85,9 @@ Whether the current runtime is a Service Worker.
 
 Type: `boolean`
 
-Whether the current runtime is a browser.
+Whether the current runtime is a browser. Both `window` and `document` must
+be present; Node.js remains detected as Node.js even when a DOM library
+provides these globals.
 
 ## Related
 
