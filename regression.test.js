@@ -12,6 +12,7 @@ test("loads the unmodified module in runtimes without Node built-ins", async (t)
     const source = await readFile(new URL(${JSON.stringify(new URL("./index.js", import.meta.url).href)}), 'utf8');
     const environments = [
       {window: {}, document: {}},
+      {window: {}, document: {}, ServiceWorkerGlobalScope: null},
       {EdgeRuntime: 'edge-runtime'},
       {caches: {}, HTMLRewriter: class {}},
       {Bun: {}},
@@ -41,6 +42,7 @@ test("loads the unmodified module in runtimes without Node built-ins", async (t)
   const { results, nodeFlags } = JSON.parse(stdout);
   t.deepEqual(results, [
     "browser",
+    "browser",
     "edge-light",
     "cloudflare-workers",
     "bun",
@@ -51,6 +53,7 @@ test("loads the unmodified module in runtimes without Node built-ins", async (t)
     "deno",
   ]);
   t.deepEqual(nodeFlags, [
+    false,
     false,
     false,
     false,

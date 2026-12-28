@@ -14,7 +14,7 @@ export const isCloudflareWorkers =
   globalThis.caches !== undefined && globalThis.HTMLRewriter !== undefined;
 
 export const isServiceWorker =
-  globalThis.ServiceWorkerGlobalScope !== undefined &&
+  typeof globalThis.ServiceWorkerGlobalScope === "function" &&
   globalThis instanceof globalThis.ServiceWorkerGlobalScope;
 
 export const isBrowser =
