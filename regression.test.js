@@ -21,6 +21,8 @@ test("loads the unmodified module in runtimes without Node built-ins", async (t)
       {process: {versions: {node: '22.0.0'}}},
       {Bun: {}, process: {versions: {node: '22.0.0'}}},
       {Deno: {}, process: {versions: {node: '22.0.0'}}},
+      {Bun: null, Deno: null, process: {versions: {node: '22.0.0'}}},
+      {Bun: null, Deno: null, window: {}, document: {}},
     ];
     const results = [];
     const nodeFlags = [];
@@ -51,6 +53,8 @@ test("loads the unmodified module in runtimes without Node built-ins", async (t)
     "node",
     "bun",
     "deno",
+    "node",
+    "browser",
   ]);
   t.deepEqual(nodeFlags, [
     false,
@@ -62,6 +66,8 @@ test("loads the unmodified module in runtimes without Node built-ins", async (t)
     false,
     true,
     false,
+    false,
+    true,
     false,
   ]);
 });
