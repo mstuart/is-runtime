@@ -1,6 +1,6 @@
-export const isBun = globalThis.Bun !== undefined;
+export const isBun = globalThis.Bun !== undefined && globalThis.Bun !== null;
 
-export const isDeno = globalThis.Deno !== undefined;
+export const isDeno = globalThis.Deno !== undefined && globalThis.Deno !== null;
 
 export const isNode =
   globalThis.process?.versions?.node !== undefined && !isBun && !isDeno;
