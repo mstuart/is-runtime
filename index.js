@@ -1,9 +1,17 @@
-export const isBun = globalThis.Bun !== undefined && globalThis.Bun !== null;
+/** @param {unknown} value */
+const isPresent = (value) => value !== undefined && value !== null;
 
-export const isDeno = globalThis.Deno !== undefined && globalThis.Deno !== null;
+export const isBun = isPresent(globalThis.Bun);
+
+export const isDeno = isPresent(globalThis.Deno);
+
+const nodeVersion = globalThis.process?.versions?.node;
 
 export const isNode =
-  globalThis.process?.versions?.node !== undefined && !isBun && !isDeno;
+  typeof nodeVersion === "string" &&
+  nodeVersion.length > 0 &&
+  !isBun &&
+  !isDeno;
 
 export const isEdgeLight =
   globalThis.EdgeRuntime === undefined
@@ -11,17 +19,14 @@ export const isEdgeLight =
     : typeof globalThis.EdgeRuntime === "string";
 
 export const isCloudflareWorkers =
-  globalThis.caches !== undefined && globalThis.HTMLRewriter !== undefined;
+  isPresent(globalThis.caches) && typeof globalThis.HTMLRewriter === "function";
 
 export const isServiceWorker =
   typeof globalThis.ServiceWorkerGlobalScope === "function" &&
   globalThis instanceof globalThis.ServiceWorkerGlobalScope;
 
 export const isBrowser =
-  // biome-ignore lint/suspicious/noUnnecessaryConditions: DOM globals vary by runtime despite their ambient types.
-  globalThis.window !== undefined &&
-  globalThis.document !== undefined &&
-  !isNode;
+  isPresent(globalThis.window) && isPresent(globalThis.document) && !isNode;
 
 export default function detectRuntime() {
   if (isBun) {
